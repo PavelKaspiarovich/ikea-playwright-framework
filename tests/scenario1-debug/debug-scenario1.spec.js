@@ -1,37 +1,40 @@
-const { test } = require('@playwright/test');
+const { test } = require("@playwright/test");
 
-test('Debug Scenario1', async ({ page }) => {
+test("Debug Scenario1", async ({ page }) => {
+  await page.goto("https://www.ikea.com/");
 
-    await page.goto('https://www.ikea.com/');
+  // home popup
+  await page
+    .getByRole("button", { name: /accept/i })
+    .click()
+    .catch(() => {});
 
-    // home popup
-    await page.getByRole('button', { name: /accept/i }).click().catch(() => {});
+  // Jobs tab
+  await page.getByRole("link", { name: /jobs/i }).click();
 
-    // Jobs tab
-    await page.getByRole('link', { name: /jobs/i }).click();
+  // careers page
+  await page.getByRole("link", { name: /explore available jobs/i }).click();
 
-    // careers page
-    await page.getByRole('link', { name: /explore available jobs/i }).click();
+  await page.waitForLoadState("networkidle").catch(() => {});
 
-    await page.waitForLoadState('networkidle').catch(() => {});
+  // WAIT popup chance
+  await page.waitForTimeout(2000);
 
-    // WAIT popup chance
-    await page.waitForTimeout(2000);
+  // jobs popup
+  const popup = page.locator("#system-ialert-button");
 
-    // jobs popup
-    const popup = page.locator('#system-ialert-button');
+  const visible = await popup.isVisible().catch(() => false);
 
-    const visible = await popup.isVisible().catch(() => false);
+  if (visible) {
+    await popup.click({ force: true });
+    await page.waitForTimeout(1000);
+  }
 
-    if (visible) {
-        await popup.click({ force: true });
-        await page.waitForTimeout(1000);
-    }
-
-    // now fill search
-    await page.getByRole('searchbox', { name: 'Keyword Search' })
+  // now fill search
+  await page
+    .getByRole("searchbox", { name: "Keyword Search" })
     .last()
-    .fill('Manager');
+    .fill("Manager");
 
-    await page.pause();
+  await page.pause();
 });

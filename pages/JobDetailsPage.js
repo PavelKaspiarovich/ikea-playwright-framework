@@ -1,93 +1,71 @@
-const BasePage = require('./BasePage');
+const BasePage = require("./BasePage");
 
 class JobDetailsPage extends BasePage {
+  constructor(page) {
+    super(page);
 
-    constructor(page) {
-        super(page);
+    this.jobTitle = page.getByRole("heading", { level: 1 });
 
-        this.jobTitle = page.getByRole('heading', { level: 1 });
+    this.saveBtn = page.locator("button.js-save-job-btn").first();
 
-        this.saveBtn =
-            page.locator('button.js-save-job-btn').first();
+    this.savedJobsBtn = page.locator("button.saved-jobs-dropdown__button");
 
-        this.savedJobsBtn =
-            page.locator('button.saved-jobs-dropdown__button');
+    this.savedJobTitle = page.locator(".saved-jobs-dropdown__jobtitle");
+  }
 
-        this.savedJobTitle =
-            page.locator('.saved-jobs-dropdown__jobtitle');
+  async waitForDetailsLoaded() {
+    await this.acceptCookiesIfVisible();
 
-        this.acceptCookiesBtn =
-            page.locator('#system-ialert-button');
-    }
+    await this.jobTitle.waitFor({
+      state: "visible",
+      timeout: 15000,
+    });
 
-    async acceptCookiesIfVisible() {
-        const visible = await this.acceptCookiesBtn
-            .isVisible()
-            .catch(() => false);
+    await this.page.waitForTimeout(1000);
+  }
 
-        if (visible) {
-            await this.acceptCookiesBtn.click({ force: true });
+  async getJobTitle() {
+    await this.waitForDetailsLoaded();
 
-            await this.acceptCookiesBtn.waitFor({
-                state: 'hidden',
-                timeout: 5000
-            }).catch(() => {});
-        }
-    }
+    return await this.getText(this.jobTitle);
+  }
 
-    async waitForDetailsLoaded() {
-        await this.acceptCookiesIfVisible();
+  async clickSave() {
+    await this.waitForDetailsLoaded();
 
-        await this.jobTitle.waitFor({
-            state: 'visible',
-            timeout: 15000
-        });
+    await this.saveBtn.waitFor({
+      state: "visible",
+      timeout: 15000,
+    });
 
-        await this.page.waitForTimeout(1000);
-    }
+    await this.saveBtn.scrollIntoViewIfNeeded();
 
-    async getJobTitle() {
-        await this.waitForDetailsLoaded();
+    await this.saveBtn.click({ force: true });
 
-        return await this.getText(this.jobTitle);
-    }
+    await this.page.waitForTimeout(1500);
+  }
 
-    async clickSave() {
-        await this.waitForDetailsLoaded();
+  async getSavedJobsText() {
+    await this.savedJobsBtn.waitFor({
+      state: "visible",
+      timeout: 10000,
+    });
 
-        await this.saveBtn.waitFor({
-            state: 'visible',
-            timeout: 15000
-        });
+    return await this.getText(this.savedJobsBtn);
+  }
 
-        await this.saveBtn.scrollIntoViewIfNeeded();
+  async openSavedJobs() {
+    await this.savedJobsBtn.click({ force: true });
+  }
 
-        await this.saveBtn.click({ force: true });
+  async getSavedJobTitle() {
+    await this.savedJobTitle.waitFor({
+      state: "visible",
+      timeout: 10000,
+    });
 
-        await this.page.waitForTimeout(1500);
-    }
-
-    async getSavedJobsText() {
-        await this.savedJobsBtn.waitFor({
-            state: 'visible',
-            timeout: 10000
-        });
-
-        return await this.getText(this.savedJobsBtn);
-    }
-
-    async openSavedJobs() {
-        await this.savedJobsBtn.click({ force: true });
-    }
-
-    async getSavedJobTitle() {
-        await this.savedJobTitle.waitFor({
-            state: 'visible',
-            timeout: 10000
-        });
-
-        return await this.getText(this.savedJobTitle);
-    }
+    return await this.getText(this.savedJobTitle);
+  }
 }
 
 module.exports = JobDetailsPage;

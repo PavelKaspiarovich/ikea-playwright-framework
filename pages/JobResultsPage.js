@@ -1,71 +1,55 @@
-const BasePage = require('./BasePage');
+const BasePage = require("./BasePage");
 
 class JobResultsPage extends BasePage {
+  constructor(page) {
+    super(page);
 
-    constructor(page) {
-        super(page);
+    this.resultsHeader = page.locator("#search-results h1");
 
-        this.resultsHeader = page.locator('#search-results h1');
+    this.firstJobLink = page
+      .locator("#search-results-list li a.job-list__anchor")
+      .first();
 
-        this.firstJobLink =
-            page.locator('#search-results-list li a.job-list__anchor').first();
+    this.firstJobTitle = page
+      .locator("#search-results-list li .job-list__title")
+      .first();
+  }
 
-        this.firstJobTitle =
-            page.locator('#search-results-list li .job-list__title').first();
+  async waitForResultsLoaded() {
+    await this.acceptCookiesIfVisible();
 
-        this.acceptCookiesBtn = page.locator('#system-ialert-button');
-    }
+    await this.resultsHeader.waitFor({
+      state: "visible",
+      timeout: 15000,
+    });
 
-    async acceptCookiesIfVisible() {
-        const visible = await this.acceptCookiesBtn
-            .isVisible()
-            .catch(() => false);
+    await this.page.waitForTimeout(1000);
+  }
 
-        if (visible) {
-            await this.acceptCookiesBtn.click({ force: true });
+  async hasNoResults() {
+    await this.waitForResultsLoaded();
 
-            await this.acceptCookiesBtn.waitFor({
-                state: 'hidden',
-                timeout: 5000
-            }).catch(() => {});
-        }
-    }
+    const text = await this.getText(this.resultsHeader);
 
-    async waitForResultsLoaded() {
-        await this.acceptCookiesIfVisible();
+    return text.includes("0 results");
+  }
 
-        await this.resultsHeader.waitFor({
-            state: 'visible',
-            timeout: 15000
-        });
+  async openFirstJob() {
+    await this.waitForResultsLoaded();
 
-        await this.page.waitForTimeout(1000);
-    }
+    await this.firstJobLink.waitFor({
+      state: "visible",
+      timeout: 15000,
+    });
 
-    async hasNoResults() {
-        await this.waitForResultsLoaded();
+    await this.firstJobLink.click({ force: true });
+  }
 
-        const text = await this.getText(this.resultsHeader);
+  async getFirstJobTitle() {
+    await this.waitForResultsLoaded();
 
-        return text.includes('0 results');
-    }
-
-    async openFirstJob() {
-        await this.waitForResultsLoaded();
-
-        await this.firstJobLink.waitFor({
-            state: 'visible',
-            timeout: 15000
-        });
-
-        await this.firstJobLink.click({ force: true });
-    }
-
-    async getFirstJobTitle() {
-        await this.waitForResultsLoaded();
-
-        return await this.getText(this.firstJobTitle);
-    }
+    return await this.getText(this.firstJobTitle);
+  }
 }
 
 module.exports = JobResultsPage;

@@ -1,15 +1,13 @@
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require("@playwright/test");
 
-test('Debug HomePage cookie popup', async ({ page }) => {
+test("Debug HomePage cookie popup", async ({ page }) => {
+  await page.goto("https://www.ikea.com/");
 
-    await page.goto('https://www.ikea.com/');
+  const acceptBtn = page.locator("#onetrust-accept-btn-handler");
 
-    const acceptBtn = page.locator('#onetrust-accept-btn-handler');
+  await expect(acceptBtn).toBeVisible();
 
-    await expect(acceptBtn).toBeVisible();
+  await acceptBtn.click();
 
-    await acceptBtn.click();
-
-    await expect(acceptBtn).toBeHidden();
-
+  await expect(acceptBtn).toBeHidden();
 });

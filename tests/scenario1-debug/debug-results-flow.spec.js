@@ -1,48 +1,48 @@
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require("@playwright/test");
 
-test('Debug results page flow', async ({ page }) => {
+test("Debug results page flow", async ({ page }) => {
+  // Open jobs page
+  await page.goto("https://jobs.ikea.com/en");
 
-    // Open jobs page
-    await page.goto('https://jobs.ikea.com/en');
+  // Cookie popup
+  const popup = page.locator("#system-ialert");
+  const acceptBtn = page.locator("#system-ialert-button");
 
-    // Cookie popup
-    const popup = page.locator('#system-ialert');
-    const acceptBtn = page.locator('#system-ialert-button');
+  if (await popup.isVisible().catch(() => false)) {
+    await expect(popup).toBeVisible();
+    await expect(acceptBtn).toBeVisible();
 
-    if (await popup.isVisible().catch(() => false)) {
-        await expect(popup).toBeVisible();
-        await expect(acceptBtn).toBeVisible();
+    await acceptBtn.click({ force: true });
 
-        await acceptBtn.click({ force: true });
+    await expect(popup).toBeHidden();
+  }
 
-        await expect(popup).toBeHidden();
-    }
+  // Fill search field
+  await page.getByRole("searchbox", { name: "Keyword Search" }).fill("Manager");
 
-    // Fill search field
-    await page.getByRole('searchbox', { name: 'Keyword Search' }).fill('Manager');
+  // Search button
+  const searchBtn = page.locator("button.button--blue", {
+    hasText: "Search jobs",
+  });
 
-    // Search button
-    const searchBtn = page.locator('button.button--blue', { hasText: 'Search jobs' });
+  await expect(searchBtn).toBeVisible({ timeout: 10000 });
+  await expect(searchBtn).toBeEnabled();
 
-    await expect(searchBtn).toBeVisible({ timeout: 10000 });
-    await expect(searchBtn).toBeEnabled();
+  await searchBtn.scrollIntoViewIfNeeded();
 
-    await searchBtn.scrollIntoViewIfNeeded();
+  // small wait for JS listeners / animations
+  await page.waitForTimeout(1000);
 
-    // small wait for JS listeners / animations
-    await page.waitForTimeout(1000);
+  // click reliably
+  await searchBtn.click({ force: true });
 
-    // click reliably
-    await searchBtn.click({ force: true });
+  // wait for redirect / page load
+  await page.waitForLoadState("domcontentloaded");
+  await page.waitForLoadState("networkidle");
 
-    // wait for redirect / page load
-    await page.waitForLoadState('domcontentloaded');
-    await page.waitForLoadState('networkidle');
+  // verify results page loaded
+  await expect(page.locator("#search-results")).toBeVisible({ timeout: 15000 });
 
-    // verify results page loaded
-    await expect(page.locator('#search-results')).toBeVisible({ timeout: 15000 });
-
-    // visual pause
-    await page.waitForTimeout(3000);
-
+  // visual pause
+  await page.waitForTimeout(3000);
 });
