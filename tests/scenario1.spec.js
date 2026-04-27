@@ -25,10 +25,7 @@ test('Scenario 1: Search for a job', async ({ page }) => {
     // Search Manager
     await searchPage.searchJob('Manager');
 
-    // popup may appear after typing
-    await searchPage.acceptCookiesIfVisible();
-
-    await searchPage.clickSearchJobs();
+    await searchPage.clickSearchJobs('Manager');
 
     // popup may appear on results page
     await resultsPage.acceptCookiesIfVisible();
