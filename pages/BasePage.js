@@ -10,18 +10,7 @@ class BasePage {
     await this.page.goto(url);
   }
 
-  async click(locator) {
-    await locator.click();
-  }
-
-  async type(locator, text) {
-    await locator.fill(text);
-  }
-
-  async getText(locator) {
-    return (await locator.textContent()).trim();
-  }
-
+  
   async acceptCookiesIfVisible() {
     const visible = await this.acceptCookiesBtn.isVisible().catch(() => false);
 

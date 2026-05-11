@@ -29,9 +29,9 @@ class JobResultsPage extends BasePage {
   async hasNoResults() {
     await this.waitForResultsLoaded();
 
-    const text = await this.getText(this.resultsHeader);
+    const text = (await this.resultsHeader.textContent()).trim();
 
-    return text.includes("0 results");
+    return text.startsWith("0 results");
   }
 
   async openFirstJob() {
@@ -48,7 +48,7 @@ class JobResultsPage extends BasePage {
   async getFirstJobTitle() {
     await this.waitForResultsLoaded();
 
-    return await this.getText(this.firstJobTitle);
+    return (await this.firstJobTitle.textContent()).trim();
   }
 }
 

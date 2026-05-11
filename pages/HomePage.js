@@ -5,25 +5,25 @@ class HomePage extends BasePage {
     super(page);
 
     this.jobsTab = page.getByRole("link", { name: /jobs/i });
-    this.acceptCookiesBtn = page.locator("#onetrust-accept-btn-handler");
+    this.homePageAcceptCookiesBtn = page.locator("#onetrust-accept-btn-handler");
   }
 
   async openHomePage() {
-    await this.open("https://www.ikea.com/");
+    await this.open("/");
   }
 
-  async acceptCookies() {
-    if (
-      await this.acceptCookiesBtn
-        .isVisible({ timeout: 5000 })
-        .catch(() => false)
-    ) {
-      await this.click(this.acceptCookiesBtn);
-    }
+async acceptCookies() {
+  if (
+    await this.homePageAcceptCookiesBtn
+      .isVisible({ timeout: 5000 })
+      .catch(() => false)
+  ) {
+    await this.homePageAcceptCookiesBtn.click();
   }
+}
 
   async clickJobsTab() {
-    await this.click(this.jobsTab);
+    await this.jobsTab.click();
   }
 }
 

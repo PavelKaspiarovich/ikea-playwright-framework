@@ -10,7 +10,7 @@ class CareersLandingPage extends BasePage {
   }
 
   async clickExploreJobs() {
-    await this.click(this.exploreJobsBtn);
+    await this.exploreJobsBtn.click();
   }
 }
 

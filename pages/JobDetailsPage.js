@@ -7,10 +7,6 @@ class JobDetailsPage extends BasePage {
     this.jobTitle = page.getByRole("heading", { level: 1 });
 
     this.saveBtn = page.locator("button.js-save-job-btn").first();
-
-    this.savedJobsBtn = page.locator("button.saved-jobs-dropdown__button");
-
-    this.savedJobTitle = page.locator(".saved-jobs-dropdown__jobtitle");
   }
 
   async waitForDetailsLoaded() {
@@ -20,14 +16,12 @@ class JobDetailsPage extends BasePage {
       state: "visible",
       timeout: 15000,
     });
-
-    await this.page.waitForTimeout(1000);
   }
 
   async getJobTitle() {
     await this.waitForDetailsLoaded();
 
-    return await this.getText(this.jobTitle);
+    return (await this.jobTitle.textContent()).trim();
   }
 
   async clickSave() {
@@ -43,28 +37,6 @@ class JobDetailsPage extends BasePage {
     await this.saveBtn.click({ force: true });
 
     await this.page.waitForTimeout(1500);
-  }
-
-  async getSavedJobsText() {
-    await this.savedJobsBtn.waitFor({
-      state: "visible",
-      timeout: 10000,
-    });
-
-    return await this.getText(this.savedJobsBtn);
-  }
-
-  async openSavedJobs() {
-    await this.savedJobsBtn.click({ force: true });
-  }
-
-  async getSavedJobTitle() {
-    await this.savedJobTitle.waitFor({
-      state: "visible",
-      timeout: 10000,
-    });
-
-    return await this.getText(this.savedJobTitle);
   }
 }
 
