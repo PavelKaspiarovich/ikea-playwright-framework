@@ -30,20 +30,22 @@ test("Scenario 1: Search for a job", async ({ page }) => {
   console.log("Opening job search page");
 
   await careersPage.clickExploreJobs();
+  await page.waitForLoadState("networkidle");
+  await searchPage.acceptCookiesIfVisible();
 
   let searchTerm = "Manager";
 
-  // Search Manager
+
   console.log(`Searching jobs by keyword: ${searchTerm}`);
 
   await searchPage.fillSearchInput(searchTerm);
 
-  await searchPage.clickSearchJobs(searchTerm);
+  await searchPage.clickSearchJobs();
+  console.log("Search clicked, waiting for results");
+  console.log("URL after search click:", page.url());
 
-  // popup may appear on results page
-  await resultsPage.acceptCookiesIfVisible();
 
-  // fallback if no Manager jobs
+ 
   if (await resultsPage.hasNoResults()) {
     console.log("No Manager jobs found. Switching to Designer");
 
@@ -53,22 +55,17 @@ test("Scenario 1: Search for a job", async ({ page }) => {
 
     await searchPage.fillSearchInput(searchTerm);
 
-    await searchPage.acceptCookiesIfVisible();
-
     await searchPage.clickSearchJobs();
 
-    await resultsPage.acceptCookiesIfVisible();
   }
 
-  // Open first job
+  
   console.log("Opening first job from search results");
 
   await resultsPage.openFirstJob();
 
-  // popup may appear on details page
-  await detailsPage.acceptCookiesIfVisible();
 
-  // Validate title
+ 
   console.log("Validating job title");
 
   const jobTitle = await detailsPage.getJobTitle();
@@ -76,24 +73,21 @@ test("Scenario 1: Search for a job", async ({ page }) => {
   expect(jobTitle.toLowerCase())
     .toContain(searchTerm.toLowerCase());
 
-  // Save job
+  
   console.log("Saving selected job");
 
   await detailsPage.clickSave();
 
-  // Validate counter
+ 
   console.log("Validating saved jobs counter");
 
-  const savedJobsText = await savedJobs.getSavedJobsText();
+  await expect(savedJobs.savedJobsBtn).toContainText("(1)", { timeout: 10000 });
 
-  expect(savedJobsText).toContain("(1)");
-
-  // Open saved jobs
+ 
   console.log("Opening saved jobs dropdown");
 
   await savedJobs.openSavedJobs();
 
-  // Validate saved title
   console.log("Validating saved job title");
 
   const savedTitle = await savedJobs.getSavedJobTitle();

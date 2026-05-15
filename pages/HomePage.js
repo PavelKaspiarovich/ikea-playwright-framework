@@ -13,12 +13,11 @@ class HomePage extends BasePage {
   }
 
 async acceptCookies() {
-  if (
-    await this.homePageAcceptCookiesBtn
-      .isVisible({ timeout: 5000 })
-      .catch(() => false)
-  ) {
+  try {
+    await this.homePageAcceptCookiesBtn.waitFor({ state: "visible", timeout: 8000 });
     await this.homePageAcceptCookiesBtn.click();
+  } catch {
+    // OneTrust banner didn't appear — continue
   }
 }
 

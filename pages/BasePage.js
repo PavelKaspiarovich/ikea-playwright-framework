@@ -12,17 +12,12 @@ class BasePage {
 
   
   async acceptCookiesIfVisible() {
-    const visible = await this.acceptCookiesBtn.isVisible().catch(() => false);
-
-    if (visible) {
-      await this.acceptCookiesBtn.click({ force: true });
-
-      await this.cookiePopup
-        .waitFor({
-          state: "hidden",
-          timeout: 5000,
-        })
-        .catch(() => {});
+    try {
+      await this.acceptCookiesBtn.waitFor({ state: "visible", timeout: 10000 });
+      await this.acceptCookiesBtn.click();
+      await this.cookiePopup.waitFor({ state: "hidden", timeout: 10000 });
+    } catch {
+      // Banner didn't appear — that's fine, continue
     }
   }
 }

@@ -20,10 +20,6 @@ class JobSubscriptionPage extends BasePage {
   async subscribeForJob(email, category, location) {
     await this.emailInput.scrollIntoViewIfNeeded();
 
-    await this.page.waitForTimeout(2000);
-
-    await this.acceptCookiesIfVisible();
-
     await this.emailInput.fill(email);
 
     await this.categorySelect.selectOption({ label: category });

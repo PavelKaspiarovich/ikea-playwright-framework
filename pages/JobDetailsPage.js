@@ -6,12 +6,10 @@ class JobDetailsPage extends BasePage {
 
     this.jobTitle = page.getByRole("heading", { level: 1 });
 
-    this.saveBtn = page.locator("button.js-save-job-btn").first();
+    this.saveBtn = page.locator('button.js-save-job-btn[data-job-saved="false"]').first();
   }
 
   async waitForDetailsLoaded() {
-    await this.acceptCookiesIfVisible();
-
     await this.jobTitle.waitFor({
       state: "visible",
       timeout: 15000,
@@ -34,9 +32,12 @@ class JobDetailsPage extends BasePage {
 
     await this.saveBtn.scrollIntoViewIfNeeded();
 
-    await this.saveBtn.click({ force: true });
+    await this.saveBtn.click();
 
-    await this.page.waitForTimeout(1500);
+    await this.page.locator('button.js-save-job-btn[data-job-saved="true"]').first().waitFor({
+      state: "visible",
+      timeout: 5000,
+    });
   }
 }
 
