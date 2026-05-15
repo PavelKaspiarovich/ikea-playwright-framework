@@ -1,68 +1,97 @@
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require("@playwright/test");
 
-const HomePage = require('../pages/HomePage');
-const CareersLandingPage = require('../pages/CareersLandingPage');
-const JobSearchHomePage = require('../pages/JobSearchHomePage');
-const JobResultsPage = require('../pages/JobResultsPage');
-const JobDetailsPage = require('../pages/JobDetailsPage');
+const HomePage = require("../pages/HomePage");
+const CareersLandingPage = require("../pages/CareersLandingPage");
+const JobSearchHomePage = require("../pages/JobSearchHomePage");
+const JobResultsPage = require("../pages/JobResultsPage");
+const JobDetailsPage = require("../pages/JobDetailsPage");
+const SavedJobsComponent = require("../pages/components/SavedJobsComponent");
 
-test('Scenario 1: Search for a job', async ({ page }) => {
+test("Scenario 1: Search for a job", async ({ page }) => {
+  const homePage = new HomePage(page);
+  const careersPage = new CareersLandingPage(page);
+  const searchPage = new JobSearchHomePage(page);
+  const resultsPage = new JobResultsPage(page);
+  const detailsPage = new JobDetailsPage(page);
+  const savedJobs = new SavedJobsComponent(page);
 
-    const homePage = new HomePage(page);
-    const careersPage = new CareersLandingPage(page);
-    const searchPage = new JobSearchHomePage(page);
-    const resultsPage = new JobResultsPage(page);
-    const detailsPage = new JobDetailsPage(page);
+console.log("Opening IKEA home page");
 
-    // Home page
-    await homePage.openHomePage();
-    await homePage.acceptCookies();
-    await homePage.clickJobsTab();
+  await homePage.openHomePage();
 
-    // Careers page
-    await careersPage.clickExploreJobs();
+  await homePage.acceptCookies();
 
-    // Search Manager
-    await searchPage.searchJob('Manager');
+  console.log("Opening Jobs page");
 
-    await searchPage.clickSearchJobs('Manager');
+  await homePage.clickJobsTab();
 
-    // popup may appear on results page
-    await resultsPage.acceptCookiesIfVisible();
+  // Careers page
+  console.log("Opening job search page");
 
-    // fallback if no Manager jobs
-    if (await resultsPage.hasNoResults()) {
-        await page.goBack();
+  await careersPage.clickExploreJobs();
+  await page.waitForLoadState("networkidle");
+  await searchPage.acceptCookiesIfVisible();
 
-        await searchPage.searchJob('Designer');
-        await searchPage.acceptCookiesIfVisible();
-        await searchPage.clickSearchJobs();
+  let searchTerm = "Manager";
 
-        await resultsPage.acceptCookiesIfVisible();
-    }
 
-    // Open first job
-    await resultsPage.openFirstJob();
+  console.log(`Searching jobs by keyword: ${searchTerm}`);
 
-    // popup may appear on details page
-    await detailsPage.acceptCookiesIfVisible();
+  await searchPage.fillSearchInput(searchTerm);
 
-    // Validate title
-    const jobTitle = await detailsPage.getJobTitle();
-    expect(jobTitle).toMatch(/Manager|Designer/i);
+  await searchPage.clickSearchJobs();
+  console.log("Search clicked, waiting for results");
+  console.log("URL after search click:", page.url());
 
-    // Save job
-    await detailsPage.clickSave();
 
-    // Validate counter
-    const savedJobsText = await detailsPage.getSavedJobsText();
-    expect(savedJobsText).toContain('(1)');
+ 
+  if (await resultsPage.hasNoResults()) {
+    console.log("No Manager jobs found. Switching to Designer");
 
-    // Open saved jobs
-    await detailsPage.openSavedJobs();
+    await page.goBack();
 
-    // Validate saved title
-    const savedTitle = await detailsPage.getSavedJobTitle();
-    expect(savedTitle).toContain(jobTitle);
+    searchTerm = "Designer";
 
+    await searchPage.fillSearchInput(searchTerm);
+
+    await searchPage.clickSearchJobs();
+
+  }
+
+  
+  console.log("Opening first job from search results");
+
+  await resultsPage.openFirstJob();
+
+
+ 
+  console.log("Validating job title");
+
+  const jobTitle = await detailsPage.getJobTitle();
+
+  expect(jobTitle.toLowerCase())
+    .toContain(searchTerm.toLowerCase());
+
+  
+  console.log("Saving selected job");
+
+  await detailsPage.clickSave();
+
+ 
+  console.log("Validating saved jobs counter");
+
+  await expect(savedJobs.savedJobsBtn).toContainText("(1)", { timeout: 10000 });
+
+ 
+  console.log("Opening saved jobs dropdown");
+
+  await savedJobs.openSavedJobs();
+
+  console.log("Validating saved job title");
+
+  const savedTitle = await savedJobs.getSavedJobTitle();
+
+  expect(savedTitle).toContain(jobTitle);
+
+  console.log("Scenario 1 completed successfully");
 });

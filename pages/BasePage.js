@@ -1,23 +1,25 @@
 class BasePage {
-    constructor(page) {
-        this.page = page;
-    }
+  constructor(page) {
+    this.page = page;
 
-    async open(url) {
-        await this.page.goto(url);
-    }
+    this.cookiePopup = page.locator("#system-ialert");
+    this.acceptCookiesBtn = page.locator("#system-ialert-button");
+  }
 
-    async click(locator) {
-        await locator.click();
-    }
+  async open(url) {
+    await this.page.goto(url);
+  }
 
-    async type(locator, text) {
-        await locator.fill(text);
+  
+  async acceptCookiesIfVisible() {
+    try {
+      await this.acceptCookiesBtn.waitFor({ state: "visible", timeout: 10000 });
+      await this.acceptCookiesBtn.click();
+      await this.cookiePopup.waitFor({ state: "hidden", timeout: 10000 });
+    } catch {
+      // Banner didn't appear — that's fine, continue
     }
-
-    async getText(locator) {
-        return (await locator.textContent()).trim();
-    }
+  }
 }
 
 module.exports = BasePage;

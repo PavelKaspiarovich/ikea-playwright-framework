@@ -1,16 +1,17 @@
-const BasePage = require('./BasePage');
+const BasePage = require("./BasePage");
 
 class CareersLandingPage extends BasePage {
-    constructor(page) {
+  constructor(page) {
     super(page);
 
-    this.exploreJobsBtn = page.getByRole('link', { name: /explore available jobs/i });
-}
+    this.exploreJobsBtn = page.getByRole("link", {
+      name: /explore available jobs/i,
+    });
+  }
 
-    async clickExploreJobs() {
-        await this.click(this.exploreJobsBtn);
-    }
-
+  async clickExploreJobs() {
+    await this.exploreJobsBtn.click();
+  }
 }
 
 module.exports = CareersLandingPage;
