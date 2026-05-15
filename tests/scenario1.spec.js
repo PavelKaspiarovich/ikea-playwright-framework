@@ -15,8 +15,7 @@ test("Scenario 1: Search for a job", async ({ page }) => {
   const detailsPage = new JobDetailsPage(page);
   const savedJobs = new SavedJobsComponent(page);
 
-  // Home page
-  console.log("Opening IKEA home page");
+console.log("Opening IKEA home page");
 
   await homePage.openHomePage();
 
